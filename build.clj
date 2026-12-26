@@ -10,7 +10,7 @@
     (str base-version "-SNAPSHOT")))
 
 (def class-dir "target/classes")
-(def basis (build/create-basis [:project "deps.edn"]))
+(def basis (build/create-basis {:project "deps.edn"}))
 (def uber-file (format "target/%s-%s-standalone.jar" (name lib) version))
 
 #_{:clojure-lsp/ignore [:clojure-lsp/unused-public-var]}

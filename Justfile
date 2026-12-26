@@ -18,7 +18,7 @@ build:
     clojure -T:build compile
 
 uber release="false":
-    if [[ "{{ release }}" = "true" ]]; then \
+    if [ "{{ release }}" = "true" ]; then \
         RELEASE=1 clojure -T:build uber; \
     else \
         clojure -T:build uber; \
