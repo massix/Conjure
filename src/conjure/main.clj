@@ -12,8 +12,7 @@
 (defn- format-comic
   "Returns a string with the comic's number, title, and alt text"
   [{:keys [comic image]}]
-  (let [{:keys [num title alt]} comic]
-    (format "[%d] '%s'\n%s\n\n%s" num title (kitty/image image) alt)))
+  (format "[%d] '%s'\n%s\n\n%s" (:num comic) (:title comic) (kitty/image image) (:alt comic)))
 
 (defn- out
   ([id]

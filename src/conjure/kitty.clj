@@ -1,18 +1,14 @@
 (ns conjure.kitty
-  (:require [clojure.java.io :as io])
-  (:import (java.io ByteArrayOutputStream)
+  (:import (java.io ByteArrayInputStream)
            (java.util Base64)
            (org.jline.terminal TerminalBuilder)
            (javax.imageio ImageIO)))
 
-(defn- img->base64 [url]
-  (with-open [in (io/input-stream url)
-              out (ByteArrayOutputStream.)]
-    (let [result  (ImageIO/read in)]
-      (ImageIO/write result "png" out)
-      {:data (.encodeToString (Base64/getEncoder) (.toByteArray out))
-       :height (.getHeight result)
-       :width (.getWidth result)})))
+(defn img->base64 [^bytes png]
+  (let [result (ImageIO/read (ByteArrayInputStream. png))]
+    {:data (.encodeToString (Base64/getEncoder) png)
+     :width (.getWidth result)
+     :height (.getHeight result)}))
 
 (defn- terminal-size []
   (with-open [term (-> (TerminalBuilder/builder)
