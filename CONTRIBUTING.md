@@ -12,6 +12,7 @@ environment, and how to test and build it.
 | `src/conjure/xkcd/cache.clj` | `conjure.xkcd.cache` | EDN file cache in `~/.cache/xkcd` (`store-comic`, `load-comic`, `delete-cache`). |
 | `src/conjure/xkcd/core.clj` | `conjure.xkcd.core` | Combines connector and cache: `fetch-or-cache` and `fetch-random-comic`. |
 | `src/conjure/kitty.clj` | `conjure.kitty` | Converts images to PNG base64 and emits Kitty graphics protocol escape sequences sized to the terminal. |
+| `VERSION` | | Single source of truth for the project version; read by `build.clj` and `flake.nix`. |
 | `build.clj` | `build` | `tools.build` tasks: `compile`, `uber`, `test`, `clean`. |
 | `Justfile` | | Task runner recipes (`test`, `run`, `run-uber`, `build`, `uber`, `clean`). |
 | `deps.edn` | | Dependencies (`clojure`, `data.json`, `jline`), paths, and `:dev`, `:test`, `:build` aliases. |
@@ -58,9 +59,28 @@ environment, and how to test and build it.
   `UnknownHostException`) print
   `It looks like you are not connected to the Internet :(`.
 
-The version comes from the `version.txt` resource written into the uberjar by
-`build.clj`; when running from source that resource is absent, so the version
-reports as `dev`.
+## Version
+
+The `VERSION` file at the repository root is the single source of truth for the
+version number.
+
+- `build.clj` reads `VERSION` into `base-version` and appends `-SNAPSHOT` unless
+  the `RELEASE` environment variable is set; that value names the uberjar,
+  becomes its `version.txt` resource, and is recorded in its
+  `Implementation-Version` manifest entry. `just uber` builds the snapshot
+  variant, while `just uber true` sets `RELEASE=1` and builds the release
+  variant.
+- `flake.nix` sets the package's `version` attribute to the trimmed contents of
+  `./VERSION` and builds the uberjar with `RELEASE=1`, so the packaged jar and
+  its `version.txt` resource match the release version.
+
+`conjure.main` reads the `version.txt` resource and prints `Conjure <version>`
+for `-v`, `--version`, and `version`. When running from source (`just run`), the
+resource is absent (it is only written by the `uber` task), so the version
+reports as `Conjure dev`.
+
+To bump the version, edit only the root `VERSION` file; the uberjar filename,
+its `version.txt` resource, and the Nix package version all follow from it.
 
 ## Development environment
 
@@ -112,8 +132,8 @@ for the PNG/JPEG fixtures in `test/resources/`.
 
 ```sh
 just build     # compile sources into target/classes
-just uber      # build target/conjure-1.0.0-SNAPSHOT-standalone.jar
-just uber true # build target/conjure-1.0.0-standalone.jar
+just uber      # build target/conjure-<version>-SNAPSHOT-standalone.jar
+just uber true # build target/conjure-<version>-standalone.jar
 just clean     # delete target/
 ```
 

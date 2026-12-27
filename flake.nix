@@ -69,7 +69,7 @@
 
         conjure = pkgs.stdenv.mkDerivation {
           pname = "conjure";
-          version = "1.1.0";
+          version = lib.strings.trim (builtins.readFile ./VERSION);
 
           src = ./.;
           nativeBuildInputs = [

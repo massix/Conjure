@@ -1,9 +1,10 @@
 (ns build
   (:refer-clojure :exclude [test compile])
-  (:require [clojure.tools.build.api :as build]))
+  (:require [clojure.tools.build.api :as build]
+            [clojure.string :as s]))
 
 (def lib 'conjure/conjure)
-(def base-version "1.1.0")
+(def base-version (-> (slurp "VERSION") s/trim-newline s/trim))
 (def version
   (if (System/getenv "RELEASE")
     base-version
