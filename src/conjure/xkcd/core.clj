@@ -3,10 +3,12 @@
             [conjure.xkcd.cache :as cache]))
 
 (defn fetch-or-cache [id]
-  (or (cache/load-comic id)
+  (or (cache/load-comic-and-image id)
       (when-let [comic (connector/fetch-comic id)]
-        (cache/store-comic comic)
-        comic)))
+        (let [image (connector/fetch-image comic)]
+          (cache/store-comic comic)
+          (cache/store-image id (:data image))
+          {:comic comic :image (:data image)}))))
 
 (defn fetch-random-comic
   "Fetches a random comic from XKCD, nil if nothing is found."

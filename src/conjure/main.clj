@@ -1,6 +1,6 @@
 (ns conjure.main
   (:require [conjure.xkcd.connector :as connector]
-            [conjure.xkcd.core :refer [fetch-or-cache fetch-random-comic]]
+            [conjure.xkcd.core :as core]
             [conjure.kitty :as kitty]
             [clojure.java.io :as io])
   (:gen-class))
@@ -11,14 +11,17 @@
 
 (defn- format-comic
   "Returns a string with the comic's number, title, and alt text"
-  [{:keys [num title alt img]}]
-  (format "[%d] '%s'\n%s\n\n%s" num title (kitty/image img) alt))
+  [{:keys [comic image]}]
+  (let [{:keys [num title alt]} comic]
+    (format "[%d] '%s'\n%s\n\n%s" num title (kitty/image image) alt)))
 
 (defn- out
   ([id]
-   (or (some-> (fetch-or-cache id) format-comic)
+   (or (some-> (core/fetch-or-cache id) format-comic)
        (str "Comic " id " not found")))
-  ([] (-> (connector/fetch-comic) format-comic)))
+  ([] (when-let [comic (connector/fetch-comic)]
+        (format-comic {:comic comic
+                       :image (:data (connector/fetch-image comic))}))))
 
 (def ^:private error-msg "It looks like you are not connected to the Internet :(")
 
@@ -33,7 +36,7 @@
      (case arg
        nil (out)
        "random" (or (some->
-                     (fetch-random-comic)
+                     (core/fetch-random-comic)
                      format-comic)
                     "No comic found")
        (let [id (parse-long arg)]

@@ -1,5 +1,8 @@
 (ns conjure.xkcd.connector
-  (:require [clojure.data.json :as json]))
+  (:require [clojure.data.json :as json]
+            [clojure.java.io :as io])
+  (:import (java.io ByteArrayOutputStream)
+           (javax.imageio ImageIO)))
 
 (def ^:private base-url "https://xkcd.com")
 
@@ -27,3 +30,14 @@
   "Returns a comic from XKCD"
   ([id] (fetch (comic-url id)))
   ([] (fetch (comic-url))))
+
+(defn fetch-image
+  "Fetches the img of a comic, returns the same image in PNG format."
+  [{:keys [img]}]
+  (with-open [in (io/input-stream img)
+              buf (ByteArrayOutputStream.)]
+    (let [result (ImageIO/read in)]
+      (ImageIO/write result "png" buf)
+      {:data (.toByteArray buf)
+       :height (.getHeight result)
+       :width (.getWidth result)})))
