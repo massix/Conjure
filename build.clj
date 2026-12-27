@@ -3,7 +3,7 @@
   (:require [clojure.tools.build.api :as build]))
 
 (def lib 'conjure/conjure)
-(def base-version "1.0.0")
+(def base-version "1.1.0")
 (def version
   (if (System/getenv "RELEASE")
     base-version
