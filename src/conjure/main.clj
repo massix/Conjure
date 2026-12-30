@@ -1,8 +1,9 @@
 (ns conjure.main
-  (:require [conjure.xkcd.connector :as connector]
-            [conjure.xkcd.core :as core]
+  (:require [clojure.java.io :as io]
             [conjure.kitty :as kitty]
-            [clojure.java.io :as io])
+            [conjure.server :as server]
+            [conjure.xkcd.connector :as connector]
+            [conjure.xkcd.core :as core])
   (:gen-class))
 
 (def version
@@ -30,6 +31,8 @@
             (= "version" arg))
     (-> (format "Conjure %s" version) println)
     (System/exit 0))
+  (when (= "serve" arg)
+    (server/start-server "0.0.0.0" 8080))
   (println
    (try
      (case arg
